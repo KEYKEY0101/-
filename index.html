@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="msapplication-TileColor" content="#667eea">
+    <meta name="theme-color" content="#667eea">
+    <link rel="manifest" href="manifest.json">
     <title>驗貨程式</title>
     <style>
         * {
@@ -354,6 +357,176 @@
             align-items: center;
             margin-top: 6px;
         }
+
+        /* Windows 桌面適配 */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 900px;
+                padding: 24px;
+            }
+
+            .stats {
+                gap: 16px;
+                margin-bottom: 24px;
+            }
+
+            .stat-card {
+                padding: 20px 16px;
+                border-radius: 14px;
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .stat-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            }
+
+            .stat-card .number {
+                font-size: 36px;
+            }
+
+            .stat-card .label {
+                font-size: 14px;
+            }
+
+            .card {
+                padding: 28px;
+                border-radius: 14px;
+                margin-bottom: 24px;
+            }
+
+            .card h2 {
+                font-size: 20px;
+            }
+
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                padding: 10px 14px;
+                font-size: 15px;
+            }
+
+            .btn {
+                padding: 12px;
+                border-radius: 8px;
+                transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            }
+
+            .btn:hover {
+                opacity: 0.9;
+                transform: translateY(-1px);
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            }
+
+            .btn:active {
+                transform: scale(0.98);
+            }
+
+            .record {
+                border-radius: 14px;
+                padding: 18px 20px;
+                margin-bottom: 12px;
+                transition: transform 0.15s, box-shadow 0.2s;
+            }
+
+            .record:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            }
+
+            .record .delete-btn {
+                opacity: 0;
+                transition: opacity 0.2s, color 0.2s;
+            }
+
+            .record:hover .delete-btn {
+                opacity: 1;
+            }
+
+            .record .delete-btn:hover {
+                color: #e74c3c;
+            }
+
+            .filter-tab {
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .filter-tab:hover:not(.active) {
+                background: #f0f2f5;
+                border-color: #bbb;
+            }
+
+            .toggle-form-btn {
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+
+            .toggle-form-btn:hover {
+                transform: scale(1.08);
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            }
+
+            .export-btn {
+                transition: opacity 0.2s;
+            }
+
+            .export-btn:hover {
+                opacity: 1;
+            }
+
+            /* 桌面版表單兩欄佈局 */
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .checklist {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0 24px;
+            }
+        }
+
+        /* 快捷鍵提示 */
+        .shortcut-hint {
+            display: none;
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            margin-top: 4px;
+        }
+
+        @media (min-width: 768px) {
+            .shortcut-hint {
+                display: block;
+            }
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
@@ -361,9 +534,10 @@
         <h1>驗貨程式</h1>
         <p class="subtitle">產品品質檢驗系統</p>
         <div class="header-actions">
-            <button class="export-btn" onclick="exportRecords()">匯出記錄</button>
-            <button class="export-btn" onclick="clearAllRecords()">清除全部</button>
+            <button class="export-btn tooltip" data-tooltip="Ctrl+E" onclick="exportRecords()">匯出記錄</button>
+            <button class="export-btn tooltip" data-tooltip="Ctrl+D" onclick="clearAllRecords()">清除全部</button>
         </div>
+        <div class="shortcut-hint">快捷鍵：N 新增 | Enter 合格 | Shift+Enter 不合格 | Esc 關閉</div>
     </div>
 
     <div class="container">
@@ -392,14 +566,16 @@
                 <input type="text" id="productName" placeholder="請輸入產品名稱">
             </div>
 
-            <div class="form-group">
-                <label>批號 / 編號</label>
-                <input type="text" id="batchNo" placeholder="請輸入批號或編號">
-            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>批號 / 編號</label>
+                    <input type="text" id="batchNo" placeholder="請輸入批號或編號">
+                </div>
 
-            <div class="form-group">
-                <label>數量</label>
-                <input type="number" id="quantity" placeholder="驗貨數量" inputmode="numeric">
+                <div class="form-group">
+                    <label>數量</label>
+                    <input type="number" id="quantity" placeholder="驗貨數量" inputmode="numeric">
+                </div>
             </div>
 
             <div class="form-group">
@@ -620,9 +796,69 @@
             return div.innerHTML;
         }
 
+        // Windows 桌面鍵盤快捷鍵
+        document.addEventListener('keydown', function(e) {
+            const formVisible = document.getElementById('formSection').classList.contains('show');
+            const isInputFocused = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+
+            // N：開啟新增表單
+            if (!isInputFocused && e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                if (!formVisible) toggleForm();
+                return;
+            }
+
+            // Esc：關閉表單
+            if (e.key === 'Escape' && formVisible) {
+                e.preventDefault();
+                toggleForm();
+                return;
+            }
+
+            // Ctrl+Enter：提交合格（表單開啟時）
+            if (formVisible && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                submitRecord('pass');
+                return;
+            }
+
+            // Ctrl+Shift+Enter：提交不合格
+            if (formVisible && e.key === 'Enter' && e.shiftKey && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                submitRecord('fail');
+                return;
+            }
+
+            // Enter 在表單中（非textarea）：提交合格
+            if (formVisible && e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && isInputFocused && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                submitRecord('pass');
+                return;
+            }
+
+            // Shift+Enter 在表單input中：提交不合格
+            if (formVisible && e.key === 'Enter' && e.shiftKey && !e.ctrlKey && isInputFocused && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                submitRecord('fail');
+                return;
+            }
+
+            // Ctrl+E：匯出
+            if (e.key.toLowerCase() === 'e' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                exportRecords();
+                return;
+            }
+        });
+
         // 初始化
         renderRecords();
         updateStats();
+
+        // PWA Service Worker 註冊（支援 Windows 安裝）
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(function() {});
+        }
     </script>
 </body>
 </html>
