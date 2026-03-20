@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McAfee 移除指南</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            padding: 24px 20px;
+            text-align: center;
+        }
+        .header h1 { font-size: 24px; font-weight: 700; }
+        .header p { font-size: 14px; opacity: 0.9; margin-top: 6px; }
+        .container { max-width: 700px; margin: 0 auto; padding: 20px; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            font-size: 18px;
+            color: #e74c3c;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .step {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+            align-items: flex-start;
+        }
+        .step:last-child { margin-bottom: 0; }
+        .step-num {
+            width: 32px;
+            height: 32px;
+            background: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .step-content h3 { font-size: 15px; margin-bottom: 4px; }
+        .step-content p { font-size: 14px; color: #666; line-height: 1.6; }
+        .code {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 13px;
+            margin-top: 8px;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #444;
+            color: #ccc;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .code .copy-btn:hover { background: #555; }
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #856404;
+        }
+        .method-tab {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .method-tab button {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .method-tab button.active {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+        .method-content { display: none; }
+        .method-content.active { display: block; }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        .checklist-item input {
+            width: 20px; height: 20px;
+            margin-right: 12px;
+            accent-color: #27ae60;
+        }
+        .checklist-item.done span { text-decoration: line-through; color: #aaa; }
+        .progress-bar {
+            background: #eee;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: #27ae60;
+            border-radius: 4px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>McAfee 完整移除指南</h1>
+        <p>三種方法幫你徹底移除 McAfee 防毒軟體</p>
+    </div>
+
+    <div class="container">
+        <a href="index.html" class="back-link">&larr; 返回驗貨程式</a>
+
+        <div class="warning">
+            <strong>注意：</strong>移除防毒軟體後，請確保 Windows Defender 已啟用，或安裝其他防毒軟體以保護電腦安全。
+        </div>
+
+        <div class="card">
+            <h2>移除進度</h2>
+            <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+            <div id="checklist">
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>備份重要資料</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>從設定中移除 McAfee</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>使用 MCPR 工具清除殘留</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>清理登錄檔（選用）</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>重新啟動電腦</span></div>
+                <div class="checklist-item"><input type="checkbox" onchange="updateProgress()"><span>確認 Windows Defender 已啟用</span></div>
+            </div>
+        </div>
+
+        <!-- 方法選擇 -->
+        <div class="method-tab">
+            <button class="active" onclick="switchMethod('method1', this)">方法一：設定移除</button>
+            <button onclick="switchMethod('method2', this)">方法二：MCPR 工具</button>
+            <button onclick="switchMethod('method3', this)">方法三：PowerShell</button>
+        </div>
+
+        <!-- 方法一 -->
+        <div class="card method-content active" id="method1">
+            <h2>方法一：從 Windows 設定移除（推薦先試）</h2>
+
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>開啟設定</h3>
+                    <p>按下鍵盤 <strong>Win + I</strong> 開啟 Windows 設定</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>進入應用程式</h3>
+                    <p><strong>Windows 11：</strong>設定 &gt; 應用程式 &gt; 已安裝的應用程式</p>
+                    <p><strong>Windows 10：</strong>設定 &gt; 應用程式 &gt; 應用程式與功能</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>搜尋 McAfee</h3>
+                    <p>在搜尋欄輸入「McAfee」，找到所有 McAfee 相關程式，通常包含：</p>
+                    <p>- McAfee Total Protection<br>- McAfee LiveSafe<br>- McAfee WebAdvisor<br>- McAfee Personal Security</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h3>逐一解除安裝</h3>
+                    <p>點擊每個 McAfee 程式旁的 <strong>「...」&gt;「解除安裝」</strong>，按照指示完成移除。移除時勾選「移除所有檔案」選項。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h3>重新啟動電腦</h3>
+                    <p>完成解除安裝後，重新啟動電腦以完成移除程序。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方法二 -->
+        <div class="card method-content" id="method2">
+            <h2>方法二：使用 McAfee 官方移除工具 (MCPR)</h2>
+
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>下載 MCPR 工具</h3>
+                    <p>前往 McAfee 官方支援頁面，搜尋「McAfee Consumer Product Removal tool (MCPR)」並下載。這是 McAfee 官方提供的完整移除工具。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>執行 MCPR</h3>
+                    <p>關閉所有程式，以<strong>系統管理員身份</strong>執行下載的 MCPR.exe。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>依照指示操作</h3>
+                    <p>同意授權條款 &gt; 輸入驗證碼 &gt; 點擊「下一步」，等待工具自動移除所有 McAfee 元件。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h3>重新啟動電腦</h3>
+                    <p>工具完成後會提示重新啟動，請務必重新啟動以完成清除。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 方法三 -->
+        <div class="card method-content" id="method3">
+            <h2>方法三：使用 PowerShell 指令（進階）</h2>
+
+            <div class="warning">此方法適合熟悉命令列的使用者。請以<strong>系統管理員身份</strong>開啟 PowerShell。</div>
+
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>查看已安裝的 McAfee 程式</h3>
+                    <p>先列出所有 McAfee 相關程式：</p>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        Get-WmiObject -Class Win32_Product | Where-Object { $_.Name -like "*McAfee*" } | Select-Object Name, IdentifyingNumber
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>移除 McAfee 程式</h3>
+                    <p>使用以下指令逐一移除：</p>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        Get-WmiObject -Class Win32_Product | Where-Object { $_.Name -like "*McAfee*" } | ForEach-Object { $_.Uninstall() }
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>停止並移除 McAfee 服務</h3>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        # 停止 McAfee 相關服務
+Get-Service | Where-Object { $_.DisplayName -like "*McAfee*" } | Stop-Service -Force
+
+# 查看是否還有殘留服務
+Get-Service | Where-Object { $_.DisplayName -like "*McAfee*" }
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h3>清除殘留資料夾</h3>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        # 移除 McAfee 程式資料夾
+Remove-Item -Path "C:\Program Files\McAfee" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "C:\Program Files (x86)\McAfee" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "C:\Program Files\Common Files\McAfee" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:ProgramData\McAfee" -Recurse -Force -ErrorAction SilentlyContinue
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h3>清除登錄檔（選用）</h3>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        # 搜尋 McAfee 相關登錄檔項目
+Get-ChildItem -Path "HKLM:\SOFTWARE" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*McAfee*" }
+                    </div>
+                    <p style="margin-top: 8px; color: #e74c3c;"><strong>警告：</strong>修改登錄檔有風險，建議先備份登錄檔再操作。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">6</div>
+                <div class="step-content">
+                    <h3>重新啟動電腦</h3>
+                    <div class="code">
+                        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+                        Restart-Computer -Force
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移除後確認 -->
+        <div class="card">
+            <h2>移除後確認事項</h2>
+
+            <div class="step">
+                <div class="step-num">&#10003;</div>
+                <div class="step-content">
+                    <h3>確認 Windows Defender 已啟用</h3>
+                    <p>設定 &gt; 隱私權與安全性 &gt; Windows 安全性 &gt; 病毒與威脅防護，確認已開啟即時保護。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">&#10003;</div>
+                <div class="step-content">
+                    <h3>確認防火牆已啟用</h3>
+                    <p>設定 &gt; 隱私權與安全性 &gt; Windows 安全性 &gt; 防火牆與網路保護，確認所有網路的防火牆都已開啟。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-num">&#10003;</div>
+                <div class="step-content">
+                    <h3>檢查啟動項目</h3>
+                    <p>按 <strong>Ctrl + Shift + Esc</strong> 開啟工作管理員 &gt; 開機 標籤，確認沒有 McAfee 殘留的啟動項目。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchMethod(methodId, btn) {
+            document.querySelectorAll('.method-content').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.method-tab button').forEach(b => b.classList.remove('active'));
+            document.getElementById(methodId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function copyCode(btn) {
+            const code = btn.parentElement.textContent.replace('複製', '').trim();
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已複製!';
+                setTimeout(() => btn.textContent = '複製', 2000);
+            });
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('#checklist input[type="checkbox"]');
+            const checked = document.querySelectorAll('#checklist input[type="checkbox"]:checked').length;
+            const percent = (checked / checkboxes.length) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+
+            checkboxes.forEach(cb => {
+                const item = cb.parentElement;
+                if (cb.checked) {
+                    item.classList.add('done');
+                } else {
+                    item.classList.remove('done');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
